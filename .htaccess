@@ -1,0 +1,79 @@
+RewriteEngine On
+
+# ============================================================
+# Security: Disable directory listing
+# ============================================================
+Options -Indexes
+
+# ============================================================
+# Security: Server Signature
+# ============================================================
+ServerSignature Off
+
+# ============================================================
+# Security: Block debug / utility / patch / setup scripts
+# ============================================================
+<FilesMatch "^(debug_db|test_db|test_email|test_smtp_keys|fix_orphan_students|fix_from_name|patch_contract|patch_universities|apply_brevo_now|setup_brevo_smtp|check_smtp_status|update_agency_theme|update_currency_dzd|update_logo_db|generate_update|update|setup_local|launch_xampp)\.php$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# ============================================================
+# Security: Protect sensitive files
+# ============================================================
+<FilesMatch "^(\.htaccess|\.env|db\.php|config\.php|\.gitignore|\.git)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# ============================================================
+# Security: Prevent PHP execution in uploads directory
+# ============================================================
+<IfModule mod_rewrite.c>
+    RewriteCond %{REQUEST_URI} ^/mazi/uploads/.*\.(php|phtml|php3|php4|php5|php7|phps|phar|shtml)$ [NC]
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+
+# ============================================================
+# Security Headers
+# ============================================================
+<IfModule mod_headers.c>
+    # Prevent clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Prevent MIME-type sniffing
+    Header always set X-Content-Type-Options "nosniff"
+
+    # XSS Protection (legacy browsers)
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # Referrer Policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Permissions Policy (disable unused browser features)
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+
+    # Content Security Policy
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://accounts.google.com 'unsafe-inline'; style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:; img-src 'self' data: blob: https:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';"
+
+    # HSTS (only for HTTPS connections)
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" env=HTTPS
+
+    # Remove server info headers
+    Header always unset X-Powered-By
+    Header always unset Server
+</IfModule>
+
+# ============================================================
+# Allow direct access to real files and directories
+# ============================================================
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# ============================================================
+# Route everything else to index.php
+# ============================================================
+RewriteRule ^ index.php [L,QSA]
+

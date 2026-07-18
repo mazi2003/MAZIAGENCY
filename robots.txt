@@ -1,0 +1,23 @@
+# robots.txt for Mazi Agency (International Travel & Education Platform)
+User-agent: *
+Allow: /
+Allow: /assets/
+Allow: /lang/
+
+# Disallow admin panels and sensitive system files
+Disallow: /api/
+Disallow: /database/
+Disallow: /includes/
+Disallow: /uploads/
+Disallow: /pages/superadmin/
+Disallow: /pages/agency/
+Disallow: /pages/student/
+Disallow: /setup_local.php
+Disallow: /debug_db.php
+Disallow: /test_db.php
+Disallow: /test_email.php
+Disallow: /test_smtp_keys.php
+Disallow: /update.php
+
+# Sitemap url
+Sitemap: https://maziagency.com/sitemap.xml
